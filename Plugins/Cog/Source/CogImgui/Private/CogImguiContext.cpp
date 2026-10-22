@@ -295,6 +295,24 @@ void FCogImguiContext::OnDisplayMetricsChanged(const FDisplayMetrics& DisplayMet
             PlatformIO.Monitors.push_back(ImGuiMonitor);
         }
     }
+
+    //-------------------------------------------------------------------------------------------------------
+    // Offscreen rendering (-RenderOffscreen, automation) has a platform application but reports no monitor.
+    // ImGui requires at least one monitor (and a valid DPI scale derived from it), so register a primary
+    // monitor of the reported display size, like the fallback used when Slate is not initialized.
+    //-------------------------------------------------------------------------------------------------------
+    if (PlatformIO.Monitors.Size == 0)
+    {
+        const float Width = DisplayMetrics.PrimaryDisplayWidth > 0 ? DisplayMetrics.PrimaryDisplayWidth : 1080.0f;
+        const float Height = DisplayMetrics.PrimaryDisplayHeight > 0 ? DisplayMetrics.PrimaryDisplayHeight : 720.0f;
+        ImGuiPlatformMonitor ImGuiMonitor;
+        ImGuiMonitor.MainPos = ImVec2(0.0f, 0.0f);
+        ImGuiMonitor.MainSize = ImVec2(Width, Height);
+        ImGuiMonitor.WorkPos = ImGuiMonitor.MainPos;
+        ImGuiMonitor.WorkSize = ImGuiMonitor.MainSize;
+        ImGuiMonitor.DpiScale = 1.0f;
+        PlatformIO.Monitors.push_back(ImGuiMonitor);
+    }
 }
 
 //--------------------------------------------------------------------------------------------------------------------------
